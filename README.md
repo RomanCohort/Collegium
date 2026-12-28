@@ -1,68 +1,69 @@
-# QuantSystem
+# Collegium
 
-A股量化交易系统
+A 股量化实验仓库。代码里的项目名是 QuantSystem，用来拉取行情、计算因子、回测策略，并输出风控和报告。
 
-## 功能模块
+这是研究和学习用的回测工具，结果不构成投资建议。
 
-- **data**: 数据获取、存储、清洗
-- **factors**: 技术因子、基本面因子、另类因子
-- **strategy**: 动量策略、均值回归、多因子选股
-- **risk_manager**: 仓位管理、止损、回撤熔断
-- **backtest**: 回测引擎、绩效分析
-- **execution**: 模拟交易
-- **analysis**: 报告生成、可视化
-- **monitoring**: 实时监控
+## 功能
 
-## 快速开始
+- 用 AKShare 获取并清洗行情
+- 技术因子、基本面因子和另类因子
+- 动量、双均线和均值回归策略
+- 仓位、止损、回撤和行业集中度限制
+- 回测绩效、图表和报告
+- 纸面交易与状态查看
+
+仓库里还有论文草稿：`paper_english.md`、`paper_latex.tex`，以及 `QuantSystem-paper/`。
+
+## 安装
 
 ```bash
-# 安装依赖
-pip install pandas numpy akshare loguru matplotlib plotly scipy statsmodels
+git clone https://github.com/RomanCohort/Collegium.git
+cd Collegium
+pip install -r requirements.txt
+```
 
-# 运行回测
-python main.py backtest --symbols 000001,600000 --start-date 2023-01-01 --report
+## 命令
 
+```bash
 # 获取数据
-python main.py fetch --symbols 000001,600000
+python main.py fetch --symbols 000001,600000 --start-date 2023-01-01
+
+# 回测。策略可选 momentum、dual_ma、mean_reversion
+python main.py backtest --symbols 000001,600000 --start-date 2023-01-01 --strategy dual_ma --report
+
+# 纸面交易
+python main.py paper
 
 # 查看状态
 python main.py status
 ```
 
-## 项目结构
+不写日期时，回测默认使用最近一年。初始资金可以在命令行用 `--capital` 指定，也可以改 `config/settings.py`。
 
-```
-QuantSystem/
-├── config/          # 配置文件
-├── data/            # 数据模块
-├── factors/         # 因子计算
-├── strategy/        # 交易策略
-├── risk_manager/    # 风控模块
-├── backtest/        # 回测引擎
-├── execution/       # 执行模块
-├── analysis/        # 分析报告
-├── monitoring/      # 监控模块
-├── utils/           # 工具函数
-├── tests/           # 单元测试
-└── main.py          # 主入口
-```
+## 目录
 
-## 策略示例
-
-```python
-from strategy.momentum import DualMAStrategy
-from backtest.engine import BacktestEngine
-
-strategy = DualMAStrategy(fast_period=5, slow_period=20)
-engine = BacktestEngine(strategy, initial_capital=1000000)
-results = engine.run(data)
+```text
+main.py            命令行入口
+config/            回测和风控参数
+data/              获取与清洗
+factors/           因子
+strategy/          策略
+backtest/          回测引擎和绩效
+risk_manager/      风控
+execution/         执行
+analysis/          报告
+monitoring/        监控
+results/           输出
+tests/             测试
 ```
 
-## 风控配置
+## 测试
 
-在 `config/settings.py` 中配置：
+```bash
+python -m unittest tests/test_all.py
+```
 
-- 单只股票最大仓位: 20%
-- 最大回撤熔断: 15%
-- 单笔亏损上限: 2%
-- 行业集中度限制: 30%
+## 许可证
+
+见 [LICENSE](LICENSE)。
